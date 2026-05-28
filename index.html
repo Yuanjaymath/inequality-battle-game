@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>一元一次不等式對戰練習</title>
+  <style>
+    :root {
+      --bg: #f7f3ea;
+      --ink: #2f2f35;
+      --muted: #6e6b65;
+      --line: rgba(47, 47, 53, .16);
+      --left: #1976a2;
+      --right: #c55752;
+      --good: #27875f;
+      --bad: #9b3d45;
+      --gold: #d99728;
+      --panel-left: #e7f4f7;
+      --panel-right: #fff0ee;
+      --button: #fffdf8;
+      --shadow: 0 18px 45px rgba(41, 37, 30, .12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    button {
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .game {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-width: 720px;
+      min-height: 430px;
+      background:
+        linear-gradient(90deg, rgba(25, 118, 162, .09), transparent 42%, transparent 58%, rgba(197, 87, 82, .09)),
+        radial-gradient(circle at center, rgba(217, 151, 40, .16), transparent 36%),
+        var(--bg);
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+    }
+
+    .side {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .side.left {
+      background: linear-gradient(135deg, var(--panel-left), rgba(255, 255, 255, .2));
+      border-right: 2px solid rgba(47, 47, 53, .2);
+    }
+
+    .side.right {
+      background: linear-gradient(225deg, var(--panel-right), rgba(255, 255, 255, .2));
+    }
+
+    .player-content {
+      width: min(86vh, 560px);
+      height: min(43vw, 430px);
+      min-width: 420px;
+      min-height: 315px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 12px;
+      align-content: center;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, .75);
+      border-radius: 8px;
+      background: rgba(255, 253, 248, .72);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      transform-origin: center;
+    }
+
+    .left .player-content {
+      transform: rotate(90deg);
+    }
+
+    .right .player-content {
+      transform: rotate(-90deg);
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-size: clamp(18px, 2.1vh, 24px);
+      font-weight: 900;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .badge {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .left .badge {
+      background: var(--left);
+    }
+
+    .right .badge {
+      background: var(--right);
+    }
+
+    .streak {
+      min-width: 86px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .75);
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .hp-wrap {
+      display: grid;
+      gap: 6px;
+    }
+
+    .hp-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .hp {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      height: 20px;
+    }
+
+    .hp span {
+      border-radius: 4px;
+      background: rgba(47, 47, 53, .12);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .65);
+    }
+
+    .hp span.full {
+      background: linear-gradient(180deg, #61d48e, #229f60);
+    }
+
+    .side.hit .player-content {
+      animation: hurt .28s ease both;
+    }
+
+    @keyframes hurt {
+      20% { filter: brightness(1.08); transform: rotate(var(--tilt)) translateX(-4px); }
+      45% { transform: rotate(var(--tilt)) translateX(5px); }
+      70% { transform: rotate(var(--tilt)) translateX(-2px); }
+    }
+
+    .left {
+      --tilt: 90deg;
+    }
+
+    .right {
+      --tilt: -90deg;
+    }
+
+    .question-box {
+      display: grid;
+      place-items: center;
+      min-height: 96px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #fffaf0;
+      border: 1px solid rgba(47, 47, 53, .1);
+    }
+
+    .question {
+      font-size: clamp(27px, 4.5vh, 42px);
+      line-height: 1.15;
+      font-weight: 950;
+      text-align: center;
+      letter-spacing: 0;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      min-height: 132px;
+    }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 60px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--button);
+      border: 2px solid rgba(47, 47, 53, .12);
+      box-shadow: 0 6px 12px rgba(47, 47, 53, .08);
+      font-size: clamp(19px, 3vh, 28px);
+      font-weight: 900;
+      letter-spacing: 0;
+      transition: transform .12s ease, border-color .12s ease, background .12s ease;
+    }
+
+    .choice:active {
+      transform: scale(.97);
+    }
+
+    .choice.correct {
+      border-color: rgba(39, 135, 95, .9);
+      background: #e5f7ed;
+    }
+
+    .choice.wrong {
+      border-color: rgba(155, 61, 69, .85);
+      background: #ffe6e8;
+    }
+
+    .feedback {
+      min-height: 28px;
+      color: var(--muted);
+      text-align: center;
+      font-size: clamp(15px, 2vh, 18px);
+      font-weight: 900;
+    }
+
+    .feedback.good {
+      color: var(--good);
+    }
+
+    .feedback.bad {
+      color: var(--bad);
+    }
+
+    .center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 140px;
+      min-height: 168px;
+      display: grid;
+      place-items: center;
+      gap: 10px;
+      padding: 12px;
+      transform: translate(-50%, -50%);
+      border-radius: 8px;
+      background: rgba(255, 253, 248, .9);
+      border: 1px solid rgba(47, 47, 53, .14);
+      box-shadow: 0 12px 32px rgba(41, 37, 30, .14);
+      text-align: center;
+      z-index: 5;
+    }
+
+    .versus {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #fffdf8;
+      font-size: 24px;
+      font-weight: 950;
+    }
+
+    .controls {
+      display: grid;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .select,
+    .small-btn {
+      width: 100%;
+      min-height: 36px;
+      border-radius: 8px;
+      border: 1px solid rgba(47, 47, 53, .18);
+      background: #fffdf8;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .small-btn {
+      background: var(--gold);
+      color: white;
+      box-shadow: 0 8px 14px rgba(217, 151, 40, .28);
+    }
+
+    .message {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .overlay.show {
+      display: grid;
+    }
+
+    .result {
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .result-card {
+      width: min(82vh, 520px);
+      min-height: 300px;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 12px;
+      padding: 26px;
+      border-radius: 8px;
+      background: rgba(255, 253, 248, .86);
+      border: 1px solid rgba(255, 255, 255, .8);
+      box-shadow: var(--shadow);
+      text-align: center;
+      transform-origin: center;
+    }
+
+    .result.left-result .result-card {
+      transform: rotate(90deg);
+    }
+
+    .result.right-result .result-card {
+      transform: rotate(-90deg);
+    }
+
+    .result.win {
+      background: linear-gradient(135deg, rgba(255, 231, 159, .78), rgba(228, 248, 228, .82));
+    }
+
+    .result.lose {
+      background: linear-gradient(135deg, rgba(219, 226, 236, .78), rgba(245, 240, 232, .82));
+    }
+
+    .result-title {
+      font-size: clamp(30px, 6vh, 54px);
+      font-weight: 950;
+      letter-spacing: 0;
+    }
+
+    .result-text {
+      max-width: 380px;
+      color: var(--muted);
+      font-size: clamp(17px, 2.8vh, 24px);
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+    .result-icon {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff9ea;
+      font-size: 48px;
+      box-shadow: inset 0 0 0 3px rgba(217, 151, 40, .22);
+    }
+
+    .sad-face {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: #dbe3ee;
+      box-shadow: inset 0 -8px 0 rgba(47, 47, 53, .08);
+    }
+
+    .sad-face::before,
+    .sad-face::after {
+      content: "";
+      position: absolute;
+      top: 32px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #59606b;
+    }
+
+    .sad-face::before {
+      left: 30px;
+    }
+
+    .sad-face::after {
+      right: 30px;
+    }
+
+    .mouth {
+      position: absolute;
+      left: 32px;
+      bottom: 26px;
+      width: 28px;
+      height: 18px;
+      border-top: 4px solid #59606b;
+      border-radius: 50% 50% 0 0;
+    }
+
+    .again {
+      min-width: 150px;
+      min-height: 48px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: white;
+      font-size: 18px;
+      font-weight: 950;
+      pointer-events: auto;
+    }
+
+    .petals {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .petal {
+      position: absolute;
+      top: -24px;
+      width: 14px;
+      height: 20px;
+      border-radius: 14px 14px 14px 2px;
+      background: #f5a0b9;
+      opacity: .86;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      from { transform: translateY(-28px) rotate(0deg); }
+      to { transform: translateY(112vh) rotate(540deg); }
+    }
+
+    .flash {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      color: rgba(255, 255, 255, .96);
+      font-size: clamp(44px, 10vw, 120px);
+      font-weight: 950;
+      text-shadow: 0 8px 24px rgba(47, 47, 53, .25);
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .flash.show {
+      display: grid;
+      animation: pop .52s ease both;
+    }
+
+    @keyframes pop {
+      0% { opacity: 0; transform: scale(.75); }
+      30% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.08); }
+    }
+
+    @media (max-width: 780px), (max-height: 430px) {
+      .game {
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .center {
+        width: 116px;
+        min-height: 142px;
+        padding: 8px;
+      }
+
+      .versus {
+        width: 52px;
+        height: 52px;
+        font-size: 20px;
+      }
+
+      .player-content {
+        width: min(88vh, 500px);
+        height: min(44vw, 360px);
+        min-width: 360px;
+        min-height: 282px;
+        gap: 8px;
+        padding: 12px;
+      }
+
+      .question-box {
+        min-height: 76px;
+      }
+
+      .choice {
+        min-height: 50px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="一元一次不等式雙人對戰練習">
+    <section class="arena">
+      <div class="side left" id="leftSide">
+        <div class="player-content">
+          <div class="topline">
+            <div class="name"><span class="badge">左</span><span>左邊玩家</span></div>
+            <div class="streak" id="leftStreak">連擊 0</div>
+          </div>
+          <div class="hp-wrap">
+            <div class="hp-label"><span>血量</span><span id="leftHpText">7 / 7</span></div>
+            <div class="hp" id="leftHp"></div>
+          </div>
+          <div class="question-box">
+            <div class="question" id="leftQuestion"></div>
+          </div>
+          <div>
+            <div class="choices" id="leftChoices"></div>
+            <div class="feedback" id="leftFeedback">選出正確解集</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side right" id="rightSide">
+        <div class="player-content">
+          <div class="topline">
+            <div class="name"><span class="badge">右</span><span>右邊玩家</span></div>
+            <div class="streak" id="rightStreak">連擊 0</div>
+          </div>
+          <div class="hp-wrap">
+            <div class="hp-label"><span>血量</span><span id="rightHpText">7 / 7</span></div>
+            <div class="hp" id="rightHp"></div>
+          </div>
+          <div class="question-box">
+            <div class="question" id="rightQuestion"></div>
+          </div>
+          <div>
+            <div class="choices" id="rightChoices"></div>
+            <div class="feedback" id="rightFeedback">選出正確解集</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="center" aria-label="遊戲控制">
+      <div class="versus">VS</div>
+      <div class="controls">
+        <select class="select" id="difficulty" aria-label="難度">
+          <option value="basic">基礎</option>
+          <option value="medium" selected>標準</option>
+          <option value="hard">挑戰</option>
+        </select>
+        <button class="small-btn" id="startBtn">開打</button>
+      </div>
+      <div class="message">答對攻擊對方一格，先打完 7 格血量獲勝。</div>
+    </aside>
+
+    <div class="flash" id="flash">命中！</div>
+
+    <section class="overlay" id="overlay" aria-live="polite">
+      <div class="result left-result" id="leftResult">
+        <div class="petals" id="leftPetals"></div>
+        <div class="result-card">
+          <div class="result-icon" id="leftIcon">花</div>
+          <div class="result-title" id="leftResultTitle"></div>
+          <div class="result-text" id="leftResultText"></div>
+          <button class="again" id="againLeft">再戰一場</button>
+        </div>
+      </div>
+      <div class="result right-result" id="rightResult">
+        <div class="petals" id="rightPetals"></div>
+        <div class="result-card">
+          <div class="result-icon" id="rightIcon">花</div>
+          <div class="result-title" id="rightResultTitle"></div>
+          <div class="result-text" id="rightResultText"></div>
+          <button class="again" id="againRight">再戰一場</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MAX_HP = 7;
+
+    const state = {
+      active: false,
+      difficulty: "medium",
+      left: { hp: MAX_HP, streak: 0, problem: null, locked: false },
+      right: { hp: MAX_HP, streak: 0, problem: null, locked: false }
+    };
+
+    const els = {
+      difficulty: document.querySelector("#difficulty"),
+      startBtn: document.querySelector("#startBtn"),
+      flash: document.querySelector("#flash"),
+      overlay: document.querySelector("#overlay"),
+      leftSide: document.querySelector("#leftSide"),
+      rightSide: document.querySelector("#rightSide"),
+      leftHp: document.querySelector("#leftHp"),
+      rightHp: document.querySelector("#rightHp"),
+      leftHpText: document.querySelector("#leftHpText"),
+      rightHpText: document.querySelector("#rightHpText"),
+      leftStreak: document.querySelector("#leftStreak"),
+      rightStreak: document.querySelector("#rightStreak"),
+      leftQuestion: document.querySelector("#leftQuestion"),
+      rightQuestion: document.querySelector("#rightQuestion"),
+      leftChoices: document.querySelector("#leftChoices"),
+      rightChoices: document.querySelector("#rightChoices"),
+      leftFeedback: document.querySelector("#leftFeedback"),
+      rightFeedback: document.querySelector("#rightFeedback"),
+      leftResult: document.querySelector("#leftResult"),
+      rightResult: document.querySelector("#rightResult"),
+      leftPetals: document.querySelector("#leftPetals"),
+      rightPetals: document.querySelector("#rightPetals"),
+      leftIcon: document.querySelector("#leftIcon"),
+      rightIcon: document.querySelector("#rightIcon"),
+      leftResultTitle: document.querySelector("#leftResultTitle"),
+      rightResultTitle: document.querySelector("#rightResultTitle"),
+      leftResultText: document.querySelector("#leftResultText"),
+      rightResultText: document.querySelector("#rightResultText"),
+      againLeft: document.querySelector("#againLeft"),
+      againRight: document.querySelector("#againRight")
+    };
+
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(list) {
+      return list[rand(0, list.length - 1)];
+    }
+
+    function shuffle(list) {
+      return [...list].sort(() => Math.random() - 0.5);
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a);
+      b = Math.abs(b);
+      while (b) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function formatNum(n, d = 1) {
+      if (d < 0) {
+        n *= -1;
+        d *= -1;
+      }
+      const g = gcd(n, d);
+      n /= g;
+      d /= g;
+      if (d === 1) return String(n);
+      return `${n}/${d}`;
+    }
+
+    function formatTerm(coef) {
+      if (coef === 1) return "x";
+      if (coef === -1) return "-x";
+      return `${coef}x`;
+    }
+
+    function formatExpression(a, b) {
+      let text = formatTerm(a);
+      if (b > 0) text += ` + ${b}`;
+      if (b < 0) text += ` - ${Math.abs(b)}`;
+      return text;
+    }
+
+    function formatSignedConstant(n) {
+      if (n > 0) return ` + ${n}`;
+      if (n < 0) return ` - ${Math.abs(n)}`;
+      return "";
+    }
+
+    function normalizedSign(sign, coef) {
+      const flips = { ">": "<", ">=": "<=", "<": ">", "<=": ">=" };
+      return coef > 0 ? sign : flips[sign];
+    }
+
+    function signText(sign) {
+      return sign.replace(">=", "≥").replace("<=", "≤");
+    }
+
+    function answerText(sign, n, d) {
+      return `x ${signText(sign)} ${formatNum(n, d)}`;
+    }
+
+    function uniqueOptions(options) {
+      const seen = new Set();
+      return options.filter(option => {
+        if (seen.has(option.text)) return false;
+        seen.add(option.text);
+        return true;
+      });
+    }
+
+    function makeProblem(difficulty) {
+      const signs = [">", ">=", "<", "<="];
+      let a;
+      let b;
+      let c;
+      let question;
+      let effectiveB;
+
+      if (difficulty === "basic") {
+        a = pick([1, 2, 3, 4, 5]);
+        b = rand(-8, 8);
+        const solution = rand(-6, 8);
+        c = a * solution + b;
+      } else if (difficulty === "medium") {
+        a = pick([2, 3, 4, 5, 6, -2, -3, -4]);
+        b = rand(-12, 12);
+        const solution = rand(-8, 9);
+        c = a * solution + b;
+      } else {
+        a = pick([-7, -6, -5, -4, -3, 3, 4, 5, 6, 7]);
+        b = rand(-16, 16);
+        c = rand(-18, 18);
+      }
+
+      const sign = pick(signs);
+      const correctSign = normalizedSign(sign, a);
+
+      if (difficulty === "hard" && Math.random() > 0.45) {
+        const k = pick([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
+        effectiveB = b - a * k;
+        question = `${a}(x ${k > 0 ? "-" : "+"} ${Math.abs(k)})${formatSignedConstant(b)} ${signText(sign)} ${c}`;
+      } else {
+        effectiveB = b;
+        question = `${formatExpression(a, b)} ${signText(sign)} ${c}`;
+      }
+
+      const n = (c - effectiveB) * Math.sign(a);
+      const d = Math.abs(a);
+      const correct = answerText(correctSign, n, d);
+
+      const flipMap = { ">": "<", ">=": "<=", "<": ">", "<=": ">=" };
+      const equalMap = { ">": ">=", ">=": ">", "<": "<=", "<=": "<" };
+      const distractors = [
+        answerText(flipMap[correctSign], n, d),
+        answerText(equalMap[correctSign], n, d),
+        answerText(correctSign, n + d, d),
+        answerText(flipMap[correctSign], n + d, d),
+        answerText(correctSign, n - d, d)
+      ];
+
+      const options = uniqueOptions([
+        { text: correct, correct: true },
+        ...distractors.map(text => ({ text, correct: false }))
+      ]).slice(0, 4);
+
+      while (options.length < 4) {
+        const text = answerText(pick(signs), n + rand(-4, 4) * d, d);
+        if (!options.some(option => option.text === text)) {
+          options.push({ text, correct: false });
+        }
+      }
+
+      return {
+        question,
+        options: shuffle(options)
+      };
+    }
+
+    function renderHp(player) {
+      const box = els[`${player}Hp`];
+      const hp = state[player].hp;
+      box.innerHTML = "";
+      for (let i = 0; i < MAX_HP; i += 1) {
+        const bar = document.createElement("span");
+        if (i < hp) bar.className = "full";
+        box.appendChild(bar);
+      }
+      els[`${player}HpText`].textContent = `${hp} / ${MAX_HP}`;
+    }
+
+    function renderProblem(player) {
+      const problem = makeProblem(state.difficulty);
+      state[player].problem = problem;
+      state[player].locked = false;
+      els[`${player}Question`].textContent = problem.question;
+      els[`${player}Choices`].innerHTML = "";
+      els[`${player}Feedback`].textContent = "選出正確解集";
+      els[`${player}Feedback`].className = "feedback";
+
+      problem.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.type = "button";
+        button.textContent = `${["A", "B", "C", "D"][index]}. ${option.text}`;
+        button.addEventListener("click", () => choose(player, option, button));
+        els[`${player}Choices`].appendChild(button);
+      });
+    }
+
+    function renderAll() {
+      renderHp("left");
+      renderHp("right");
+      els.leftStreak.textContent = `連擊 ${state.left.streak}`;
+      els.rightStreak.textContent = `連擊 ${state.right.streak}`;
+    }
+
+    function showFlash(text) {
+      els.flash.textContent = text;
+      els.flash.classList.remove("show");
+      void els.flash.offsetWidth;
+      els.flash.classList.add("show");
+    }
+
+    function hit(player) {
+      const side = els[`${player}Side`];
+      side.classList.remove("hit");
+      void side.offsetWidth;
+      side.classList.add("hit");
+      window.setTimeout(() => side.classList.remove("hit"), 340);
+    }
+
+    function choose(player, option, button) {
+      if (!state.active || state[player].locked) return;
+      state[player].locked = true;
+
+      const opponent = player === "left" ? "right" : "left";
+      if (option.correct) {
+        button.classList.add("correct");
+        state[player].streak += 1;
+        state[opponent].hp = Math.max(0, state[opponent].hp - 1);
+        els[`${player}Feedback`].textContent = "答對了，漂亮一擊！";
+        els[`${player}Feedback`].className = "feedback good";
+        showFlash("命中！");
+        hit(opponent);
+        renderAll();
+
+        if (state[opponent].hp <= 0) {
+          window.setTimeout(() => finish(player), 450);
+          return;
+        }
+      } else {
+        button.classList.add("wrong");
+        state[player].streak = 0;
+        els[`${player}Feedback`].textContent = "差一點，再抓一次方向！";
+        els[`${player}Feedback`].className = "feedback bad";
+        renderAll();
+      }
+
+      window.setTimeout(() => {
+        if (state.active) renderProblem(player);
+      }, 650);
+    }
+
+    function makePetals(target) {
+      target.innerHTML = "";
+      for (let i = 0; i < 34; i += 1) {
+        const petal = document.createElement("span");
+        petal.className = "petal";
+        petal.style.left = `${rand(2, 96)}%`;
+        petal.style.animationDuration = `${rand(42, 82) / 10}s`;
+        petal.style.animationDelay = `${rand(0, 42) / 10}s`;
+        petal.style.background = pick(["#f5a0b9", "#ffd1dc", "#f7bc58", "#ffebe1"]);
+        target.appendChild(petal);
+      }
+    }
+
+    function setFace(icon, winner) {
+      icon.innerHTML = "";
+      if (winner) {
+        icon.textContent = "花";
+      } else {
+        const face = document.createElement("div");
+        face.className = "sad-face";
+        const mouth = document.createElement("div");
+        mouth.className = "mouth";
+        face.appendChild(mouth);
+        icon.appendChild(face);
+      }
+    }
+
+    function finish(winner) {
+      state.active = false;
+      const loser = winner === "left" ? "right" : "left";
+
+      els.overlay.classList.add("show");
+      els.leftResult.className = `result left-result ${winner === "left" ? "win" : "lose"}`;
+      els.rightResult.className = `result right-result ${winner === "right" ? "win" : "lose"}`;
+
+      setFace(els.leftIcon, winner === "left");
+      setFace(els.rightIcon, winner === "right");
+      makePetals(winner === "left" ? els.leftPetals : els.rightPetals);
+      (loser === "left" ? els.leftPetals : els.rightPetals).innerHTML = "";
+
+      els[`${winner}ResultTitle`].textContent = "恭喜獲勝！";
+      els[`${winner}ResultText`].textContent = "你的推理很穩，符號方向也守得很好。";
+      els[`${loser}ResultTitle`].textContent = "這次差一點";
+      els[`${loser}ResultText`].textContent = "別灰心，不等式最容易卡在變號，多練幾題就會更穩。";
+    }
+
+    function startGame() {
+      state.active = true;
+      state.difficulty = els.difficulty.value;
+      state.left.hp = MAX_HP;
+      state.right.hp = MAX_HP;
+      state.left.streak = 0;
+      state.right.streak = 0;
+      els.overlay.classList.remove("show");
+      els.leftPetals.innerHTML = "";
+      els.rightPetals.innerHTML = "";
+      renderAll();
+      renderProblem("left");
+      renderProblem("right");
+      showFlash("開打！");
+    }
+
+    els.startBtn.addEventListener("click", startGame);
+    els.againLeft.addEventListener("click", startGame);
+    els.againRight.addEventListener("click", startGame);
+    startGame();
+  </script>
+</body>
+</html>
