@@ -234,6 +234,42 @@
       letter-spacing: 0;
     }
 
+    .math {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .22em;
+      font-family: "Cambria Math", "Times New Roman", "Microsoft JhengHei", serif;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .frac {
+      display: inline-grid;
+      grid-template-rows: auto auto;
+      align-items: center;
+      justify-items: center;
+      min-width: 1.35em;
+      margin: 0 .08em;
+      line-height: 1;
+      vertical-align: middle;
+    }
+
+    .frac .num {
+      width: 100%;
+      padding: 0 .18em .08em;
+      border-bottom: .08em solid currentColor;
+      text-align: center;
+      font-size: .78em;
+    }
+
+    .frac .den {
+      width: 100%;
+      padding: .08em .18em 0;
+      text-align: center;
+      font-size: .78em;
+    }
+
     .choices {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -764,6 +800,22 @@
       return `x ${signText(sign)} ${formatNum(n, d)}`;
     }
 
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function mathHtml(text) {
+      return `<span class="math">${escapeHtml(text).replace(/(-?)(\d+)\/(\d+)/g, (_, minus, num, den) => {
+        const sign = minus ? '<span class="minus">-</span>' : '';
+        return `${sign}<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+      })}</span>`;
+    }
+
     function uniqueOptions(options) {
       const seen = new Set();
       return options.filter(option => {
@@ -857,7 +909,7 @@
       const problem = makeProblem(state.difficulty);
       state[player].problem = problem;
       state[player].locked = false;
-      els[`${player}Question`].textContent = problem.question;
+      els[`${player}Question`].innerHTML = mathHtml(problem.question);
       els[`${player}Choices`].innerHTML = "";
       els[`${player}Feedback`].textContent = "選出正確解集";
       els[`${player}Feedback`].className = "feedback";
@@ -866,7 +918,8 @@
         const button = document.createElement("button");
         button.className = "choice";
         button.type = "button";
-        button.textContent = `${["A", "B", "C", "D"][index]}. ${option.text}`;
+        button.innerHTML = `<span>${["A", "B", "C", "D"][index]}.</span> ${mathHtml(option.text)}`;
+        button.setAttribute("aria-label", `${["A", "B", "C", "D"][index]}. ${option.text}`);
         button.addEventListener("click", () => choose(player, option, button));
         els[`${player}Choices`].appendChild(button);
       });
