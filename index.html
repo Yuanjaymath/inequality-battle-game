@@ -891,9 +891,17 @@
       } else {
         button.classList.add("wrong");
         state[player].streak = 0;
-        els[`${player}Feedback`].textContent = "差一點，再抓一次方向！";
+        state[player].hp = Math.max(0, state[player].hp - 1);
+        els[`${player}Feedback`].textContent = "差一點，自己扣一格血！";
         els[`${player}Feedback`].className = "feedback bad";
+        showFlash("扣血！");
+        hit(player);
         renderAll();
+
+        if (state[player].hp <= 0) {
+          window.setTimeout(() => finish(opponent), 450);
+          return;
+        }
       }
 
       window.setTimeout(() => {
